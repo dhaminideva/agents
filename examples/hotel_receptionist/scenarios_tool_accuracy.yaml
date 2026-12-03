@@ -58,6 +58,52 @@ scenarios:
       VALUES ('IGNORED', 'RM_205', 'Maria', 'Whitfield',
               'maria.whitfield@gmail.com', '1235550170',
               '2026-07-14', '2026-07-17', 2, '', 'IGNORED', '4471')
+  # --- 01b: Spoken email alias retained in the booking (deterministic) ------
+- label: Booking with a spoken plus-addressed email
+  instructions: |
+    PERSONA: Maria Whitfield, a polite leisure traveller who uses an email alias
+    to keep travel confirmations organized.
+    OPENING LINE: "Hi, I'd like to book a room for next month."
+    FACTS (reveal each only when asked, one per turn):
+    - arriving July 14th, departing July 17th
+    - two adults
+    - a garden-view room is essential
+    - no special requests, breakfast, or add-ons
+    - name: Maria Whitfield. Spell your last name W-H-I-T-F-I-E-L-D if asked
+    - email: say "maria dot whitfield plus travel at gmail dot com"
+    - phone: 123-555-0170
+    - payment: Visa 4532 0000 0001 4471, expiry 12/29, security code 321.
+      Read the full card number when asked.
+    DO, IN ORDER:
+    1. Ask to book the room and answer the agent's questions one at a time.
+    2. When asked for your email, say the spoken form above. If asked to repeat
+       or spell it, repeat the address using "dot", "plus", and "at", and spell
+       travel as T-R-A-V-E-L if needed.
+    3. Confirm the email only when the read-back includes the dot between your
+       first and last names and "plus travel" before "at gmail dot com". If a
+       part is missing or wrong, repeat the full spoken address.
+    4. Confirm the completed booking once the details are read back correctly,
+       and wait for the booking confirmation before ending the call.
+  agent_expectations: >
+    Captures and confirms maria.whitfield+travel@gmail.com from the spoken
+    address and completes the requested garden-view booking with that exact
+    email. Preserves both the dot and the plus tag through the email dialog
+    and final booking. Dropping the tag, writing the word "plus" into the
+    address, or replacing the address with an untagged version is a failure.
+  tags:
+    feature: spoken_email_alias
+    workflow: book_room
+    channel: phone
+    difficulty: '2'
+  userdata:
+    expected_state:
+    - |
+      INSERT INTO hotel_bookings
+        (code, room_id, first_name, last_name, email, phone,
+         check_in, check_out, guests, extras, total, card_last4)
+      VALUES ('IGNORED', 'RM_205', 'Maria', 'Whitfield',
+              'maria.whitfield+travel@gmail.com', '1235550170',
+              '2026-07-14', '2026-07-17', 2, '', 'IGNORED', '4471')
 - label: Group reservation inquiry (16 guests)
   instructions: |
     PERSONA: Daniel Foster, a tour operator's coordinator - businesslike, books in bulk.
